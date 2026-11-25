@@ -296,6 +296,51 @@ function gerarQRCode(url) {
 /* =====================================================
    RESULTADO — NOVO LAYOUT DO FIGMA
    ===================================================== */
+const FOTOS_DESTINOS = {
+  "parque-santana": "parque-santana.jpeg",
+  "parque-dois-irmaos": "parque-dois-irmãos.jpeg",
+  "parque-jaqueira": "parque-jaqueira.jpeg",
+  "museu-homem-nordeste": "museu-do-homem-do-nordeste.jpeg",
+  "santuario-conceicao": "santuário-de-nossa-senhora-da-conceição.jpeg",
+  "parque-dona-lindu": "parque-dona-lindu.jpeg",
+  "segundo-jardim-boa-viagem": "boa-viagem-segundo-jardim.jpeg",
+  "galeria-marco-zero": "galeria-marco-zero.jpeg",
+  "teatro-luiz-mendonca": "teatro-luiz-mendonca.jpeg",
+  "feirinha-boa-viagem": "feirinha-de-boa-viagem.jpeg",
+  "oficina-francisco-brennand": "oficina-francisco-brennand.jpeg",
+  "instituto-ricardo-brennand": "instituto_ricardo_brennand.jpeg",
+  "jardim-botanico": "jardim-botanico.jpeg",
+  "cachoeira-brennand": "cachoeira-brennand.jpeg",
+  "museu-abolicao": "museu-da-abolição.jpeg",
+  "torre-malakoff": "torre-malakoff.jpeg",
+  "paco-frevo": "paco-do-frevo.jpeg",
+  "sinagoga-kahal-zur-israel": "sinagoga-kahal-zur-israel.jpeg",
+  "rua-bom-jesus": "rua-do-bom-jesus.jpeg",
+  "marco-zero": "praca-do-marco-zero.jpeg"
+};
+
+function carregarFotoDestino(destino) {
+  const imagem = $("#res-imagem");
+  const arquivo = FOTOS_DESTINOS[destino.id];
+
+  imagem.hidden = true;
+  imagem.removeAttribute("src");
+  imagem.alt = "";
+
+  if (!arquivo) return;
+
+  imagem.alt = `Fotografia de ${destino.nome}`;
+  imagem.src = `assets/Fotos%20dos%20Destinos/${encodeURIComponent(arquivo)}`;
+  imagem.hidden = false;
+  imagem.onerror = () => {
+    imagem.hidden = true;
+    imagem.removeAttribute("src");
+  };
+}
+
+/* =====================================================
+   RESULTADO — NOVO LAYOUT DO FIGMA
+   ===================================================== */
 function mostrarResultado() {
   const resultado = calcularPontuacoes();
   const destino = resultado.destino;
@@ -305,6 +350,7 @@ function mostrarResultado() {
   $("#res-titulo").textContent = destino.nome;
   $("#res-subtitulo").textContent = `${zona} · ${tagsDoIdioma[0]}`;
   $("#res-descricao").textContent = destino.descricao[idioma] ?? destino.descricao.pt;
+  carregarFotoDestino(destino);
 
   const tags = $("#res-tags");
   tags.replaceChildren();
