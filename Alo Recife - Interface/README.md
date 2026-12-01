@@ -138,11 +138,80 @@ Também é possível abrir `index.html` diretamente ou usar uma extensão como L
 
 ## 🎮 Teclado e botões físicos
 
-A interface permite testar a navegação pelo teclado numérico, utilizando as teclas de **1 a 6**. O firmware do Arduino está na pasta `Alo Recife - Arduino/`.
+A navegação pode ser testada pelo teclado: as teclas **1 a 6** (na fileira numérica ou no teclado numérico) simulam os seis botões físicos. No totem, o Arduino envia esses mesmos identificadores pela comunicação Serial.
 
-O código do Arduino lê seis botões físicos e pode enviar os números correspondentes ao computador por comunicação Serial ou por emulação de teclado USB HID, conforme a configuração escolhida no sketch. A explicação da montagem, dos pinos e das abordagens está em [`explicacao-arduino.md`](../Alo%20Recife%20-%20Arduino/explicacao-arduino.md).
+### Como a interface recebe os botões do Arduino
 
-> A comunicação física depende da configuração e da abordagem selecionada no firmware e no computador utilizado na demonstração.
+O firmware em `../Alo Recife - Arduino/totem_botoes/totem_botoes.ino` deve permanecer com:
+
+```cpp
+#define ABORDAGEM 1
+```
+
+Nessa configuração, cada aperto envia um número de `1` a `6`, seguido de quebra de linha, a **9600 baud**. O `server.py` lê a porta serial por meio da biblioteca PySerial e entrega os eventos ao JavaScript pela rota local `/api/arduino/events`. Dessa forma, a comunicação funciona no Firefox, Chrome e Edge sem depender da Web Serial API do navegador.
+
+O driver CP210x incluído na pasta do Arduino identifica o conversor USB-serial com `VID_10C4&PID_EA60`. Por padrão, o servidor procura esse identificador e seleciona a porta COM automaticamente. A porta não precisa ser fixada como COM3, COM4 etc.
+
+### Configuração inicial (uma única vez)
+
+1. Instale o Python 3 no computador.
+2. Abra um terminal nesta pasta (`Alo Recife - Interface`).
+3. Instale a dependência de comunicação serial:
+
+   ```bash
+   py -m pip install -r requirements.txt
+   ```
+
+4. Conecte a BlackBoard ao computador e confirme que o driver CP210x está instalado.
+5. Abra o sketch no Arduino IDE, selecione a placa/porta correta e carregue o código com `ABORDAGEM 1`.
+
+### Como iniciar o totem
+
+1. **Feche o Monitor Serial e o Serial Plotter da Arduino IDE.** A porta COM só pode ser utilizada por um programa de cada vez; o `server.py` precisa assumir o controle dela.
+2. Abra o terminal na pasta `Alo Recife - Interface`.
+3. Execute:
+
+   ```bash
+   py server.py
+   ```
+
+   Também é possível usar `python server.py`.
+4. Aguarde no terminal a mensagem indicando que a BlackBoard foi conectada, por exemplo: `BlackBoard conectada em COM5 (9600 baud)`.
+5. Abra `http://localhost:8000` no navegador.
+
+Ao pressionar um botão físico, o terminal informa qual identificador foi recebido. O JavaScript consulta a fila local e executa a ação correspondente na tela ativa.
+
+### Mapeamento padrão dos seis botões
+
+O mapeamento considera os botões numerados por linha, da esquerda para a direita: 1 e 2 na linha superior; 3 e 4 na linha central; 5 e 6 na linha inferior.
+
+| Tela | Botão 1 | Botão 2 | Botão 3 | Botão 4 | Botões 5 e 6 |
+|---|---|---|---|---|---|
+| Inicial | Para onde ir | Para onde ir | Idiomas | Idiomas | Sobre nós |
+| Idiomas | Português | Inglês | Espanhol | Alemão | Voltar ao início |
+| Questionário | Alternativa 1 | Alternativa 2 | Alternativa 3 | Alternativa 4 | Voltar |
+| Resultado | — | — | — | — | Encerrar |
+| Feedback | Nota 1 | Nota 2 | Nota 3 | Nota 4 | Não avaliar |
+| Sobre nós | — | — | — | — | Voltar |
+
+Se a numeração física dos fios estiver em outra ordem, o mapeamento pode ser ajustado na função `acionarBotaoFisico()`, no arquivo `script.js`.
+
+### Se a porta COM não for detectada
+
+O padrão é a detecção automática do conversor CP210x. Caso o servidor não encontre a placa, abra `arduino_config.json` e informe a porta manualmente:
+
+```json
+{
+  "port": "COM5",
+  "baudrate": 9600,
+  "vendor_id": "10C4",
+  "product_id": "EA60"
+}
+```
+
+Substitua `COM5` pela porta exibida no Gerenciador de Dispositivos do Windows. Salve o arquivo e reinicie `server.py`.
+
+> **Importante:** não deixe o Monitor Serial da Arduino IDE aberto ao iniciar o servidor. Se a porta estiver ocupada, o Python não conseguirá ler os botões.
 
 ## 🗂️ Estrutura da interface
 
@@ -162,7 +231,9 @@ Alo Recife - Interface/
 ├── index.html               # Estrutura das telas
 ├── script.js                # Navegação, idioma, pontuação e interações
 ├── style.css                # Layout e identidade visual
-├── server.py                # Servidor local e persistência dos feedbacks
+├── server.py                # Servidor, feedbacks e ponte serial com Arduino
+├── arduino_config.json      # Porta COM (auto por padrão) e velocidade serial
+├── requirements.txt         # Dependência PySerial
 └── README.md
 ```
 
@@ -171,8 +242,8 @@ Alo Recife - Interface/
 - **HTML5:** estrutura das telas e componentes.
 - **CSS3:** identidade visual, layout responsivo para a tela vertical e estados dos botões.
 - **JavaScript:** navegação, traduções, questionário, pontuação, geração do QR Code e armazenamento local.
-- **Python 3:** servidor HTTP local e persistência dos feedbacks em JSON.
-- **Arduino (C/C++):** leitura dos botões físicos e envio dos comandos ao computador.
+- **Python 3 + PySerial:** servidor HTTP local, persistência dos feedbacks em JSON e leitura da porta serial da BlackBoard.
+- **Arduino (C/C++):** leitura dos seis botões físicos e envio dos comandos ao computador a 9600 baud.
 
 ---
 

@@ -1,0 +1,6 @@
+{
+  "port": "auto",
+  "baudrate": 9600,
+  "vendor_id": "10C4",
+  "product_id": "EA60"
+}
