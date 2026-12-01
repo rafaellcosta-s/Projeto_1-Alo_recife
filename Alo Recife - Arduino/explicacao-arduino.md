@@ -84,4 +84,6 @@ Se a abordagem 2 for usada numa placa incompatível (como a Uno), o código avis
 
 ## Integração com a interface
 
-A interface do projeto fica na pasta `Alo Recife - Interface` do repositório. Ela recebe os números enviados por este código e usa cada um como a resposta da pessoa na pergunta que está na tela.
+A interface do projeto fica na pasta `Alo Recife - Interface` do repositório. Com `ABORDAGEM 1`, o servidor `server.py` recebe os números enviados pela porta Serial usando PySerial e os repassa ao JavaScript do navegador pela rota local `/api/arduino/events`. O navegador não acessa diretamente a porta COM nesse modo.
+
+Antes de iniciar `server.py`, feche o Monitor Serial e o Serial Plotter da Arduino IDE para liberar a porta COM. Instale a dependência na pasta da interface com `py -m pip install -r requirements.txt`. A comunicação utiliza 9600 baud, igual ao `Serial.begin(9600)` deste sketch. Consulte o README da interface para os passos completos e o mapeamento dos seis botões por tela.

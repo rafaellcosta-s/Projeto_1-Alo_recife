@@ -490,6 +490,110 @@ function zerarTimer() {
 }
 
 /* =====================================================
+   BOTÕES FÍSICOS — INTEGRAÇÃO COM ARDUINO
+   Mapeamento padrão: 1/2 = linha superior; 3/4 = linha central;
+   5/6 = linha inferior (esquerda/direita em cada linha).
+   O servidor Python lê a Serial e entrega os IDs por /api/arduino/events.
+   ===================================================== */
+function acionarBotaoFisico(numero, origem = "Arduino") {
+  const id = Number(numero);
+  if (!Number.isInteger(id) || id < 1 || id > 6) return false;
+
+  const telaAtiva = document.querySelector(".tela.ativa");
+  if (!telaAtiva) return false;
+
+  let seletor = null;
+  const acaoPorTela = {
+    "tela-inicial": {
+      1: "#btn-onde-ir", 2: "#btn-onde-ir",
+      3: "#btn-idiomas", 4: "#btn-idiomas",
+      5: "#btn-sobre", 6: "#btn-sobre"
+    },
+    "tela-sobre": { 5: "#sobre-voltar", 6: "#sobre-voltar" },
+    "tela-idioma": {
+      1: '[data-idioma="pt"]', 2: '[data-idioma="en"]',
+      3: '[data-idioma="es"]', 4: '[data-idioma="de"]',
+      5: "#idioma-voltar", 6: "#idioma-voltar"
+    },
+    "tela-quiz": {
+      1: '[data-alt="0"]', 2: '[data-alt="1"]',
+      3: '[data-alt="2"]', 4: '[data-alt="3"]',
+      5: "#quiz-voltar", 6: "#quiz-voltar"
+    },
+    "tela-resultado": { 5: "#btn-encerrar", 6: "#btn-encerrar" },
+    "tela-feedback": {
+      1: '[data-feedback="1"]', 2: '[data-feedback="2"]',
+      3: '[data-feedback="3"]', 4: '[data-feedback="4"]',
+      5: '[data-feedback="skip"]', 6: '[data-feedback="skip"]'
+    }
+  };
+
+  seletor = acaoPorTela[telaAtiva.id]?.[id];
+  if (!seletor) return false;
+
+  const elemento = telaAtiva.querySelector(seletor);
+  if (!elemento || elemento.disabled) return false;
+
+  console.debug(`[${origem}] Botão ${id} acionou ${seletor} na tela ${telaAtiva.id}.`);
+  zerarTimer();
+  elemento.click();
+  return true;
+}
+
+// Permite testar o mesmo mapeamento pelo teclado (linha numérica ou teclado numérico).
+function tratarTeclaComoBotaoFisico(evento) {
+  if (evento.repeat) return;
+  const tag = evento.target?.tagName?.toLowerCase();
+  if (["input", "textarea", "select"].includes(tag) || evento.target?.isContentEditable) return;
+
+  let numero = null;
+  if (/^[1-6]$/.test(evento.key)) numero = Number(evento.key);
+  else if (/^Numpad[1-6]$/.test(evento.code)) numero = Number(evento.code.slice(-1));
+  if (numero === null) return;
+
+  evento.preventDefault();
+  acionarBotaoFisico(numero, "Teclado");
+}
+
+document.addEventListener("keydown", tratarTeclaComoBotaoFisico);
+
+// O navegador consulta a fila local do servidor. Isso funciona no Firefox,
+// Chrome e Edge, sem depender de suporte à Web Serial API.
+function iniciarLeituraArduino() {
+  const hostLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  if (window.location.protocol !== "http:" || !hostLocal) return;
+
+  let ultimoStatus = "";
+  const consultarEventos = async () => {
+    try {
+      const resposta = await fetch("/api/arduino/events", { cache: "no-store" });
+      if (!resposta.ok) throw new Error(`Servidor respondeu ${resposta.status}`);
+      const dados = await resposta.json();
+
+      if (Array.isArray(dados.buttons)) {
+        dados.buttons.forEach((numero) => acionarBotaoFisico(numero, "Arduino"));
+      }
+
+      const statusAtual = `${dados.connected}|${dados.port || ""}|${dados.message || ""}`;
+      if (statusAtual !== ultimoStatus) {
+        ultimoStatus = statusAtual;
+        console.info(`[Arduino] ${dados.message || (dados.connected ? "Conectado." : "Aguardando conexão.")}`);
+      }
+    } catch (erro) {
+      const mensagem = `Não foi possível consultar a ponte serial: ${erro.message}`;
+      if (mensagem !== ultimoStatus) {
+        ultimoStatus = mensagem;
+        console.warn(`[Arduino] ${mensagem}`);
+      }
+    } finally {
+      window.setTimeout(consultarEventos, 120);
+    }
+  };
+
+  consultarEventos();
+}
+
+/* =====================================================
    EVENTOS DE INTERAÇÃO
    ===================================================== */
 $("#btn-onde-ir").addEventListener("click", iniciarQuestionario);
@@ -543,3 +647,4 @@ document.querySelectorAll(".feedback-grupo").forEach((grupo) => {
 
 aplicarIdioma();
 zerarTimer();
+iniciarLeituraArduino();

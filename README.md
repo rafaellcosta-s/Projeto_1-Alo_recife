@@ -34,6 +34,18 @@ O **Alô, Recife!** é uma solução *figital* (física + digital) que aproxima 
 
 </div>
 
+## 🔌 Executar a interface com os botões físicos
+
+A interface recebe os seis botões pela porta serial da BlackBoard. O sketch deve usar `ABORDAGEM 1` e `Serial.begin(9600)`. O servidor Python lê a porta com PySerial e repassa os eventos ao navegador; a detecção automática procura o conversor CP210x (`VID_10C4&PID_EA60`).
+
+1. Instale o driver CP210x incluído em `Alo Recife - Arduino/totem_botoes/CP210x_Universal_Windows_Driver/`, caso o Windows ainda não reconheça a placa.
+2. Carregue `totem_botoes.ino` na BlackBoard com `ABORDAGEM 1`.
+3. Feche o Monitor Serial/Serial Plotter da Arduino IDE para liberar a porta COM.
+4. Abra a pasta `Alo Recife - Interface` no terminal e instale a dependência: `py -m pip install -r requirements.txt`.
+5. Inicie com `py server.py` e abra `http://localhost:8000`.
+
+A porta COM é detectada automaticamente. Se necessário, edite `Alo Recife - Interface/arduino_config.json` e substitua `"auto"` pelo nome da porta, por exemplo `"COM5"`. Consulte o README da pasta da interface para o mapeamento dos seis botões.
+
 ## 👥 Integrantes do Projeto
 
 <div align="center">
