@@ -3,7 +3,7 @@
 > **Experienciando o Recife:** uma nova forma de vivenciar o turismo na cidade, reaproveitando a carcaça dos antigos orelhões em totens interativos e gamificados.
 
 Projeto do **Grupo 10 (G10)** da **CESAR School**, desenvolvido na disciplina de Projeto 1.
-Site do projeto: [Projetos 1: Grupo 10](https://sites.google.com/cesar.school/projeto-1-g10/home)
+Site do projeto: [Projetos 1 - Grupo 10](https://sites.google.com/cesar.school/projeto-1-g10/home)
 
 ---
 
