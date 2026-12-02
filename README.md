@@ -1,15 +1,15 @@
-# 📍 Alô, Recife! — Totem Interativo Figital
+# 📞 Alô, Recife! — Totem Interativo Figital
 
 > **Experienciando o Recife:** uma nova forma de vivenciar o turismo na cidade, reaproveitando a carcaça dos antigos orelhões em totens interativos e gamificados.
 
 Projeto do **Grupo 10 (G10)** da **CESAR School**, desenvolvido na disciplina de Projeto 1.
-Site do projeto: [sites.google.com/cesar.school/projeto-1-g10](https://sites.google.com/cesar.school/projeto-1-g10/home)
+Site do projeto: [Projetos 1: Grupo 10](https://sites.google.com/cesar.school/projeto-1-g10/home)
 
 ---
 
 ## 📌 Sobre o projeto
 
-O **Alô, Recife!** é uma solução *figital* (física + digital) que aproxima turistas e moradores da cultura da cidade. No totem, o visitante responde a um questionário rápido usando botões e recebe a recomendação de um passeio, com descrição do destino e um **QR Code** que abre a rota no Google Maps direto no celular.
+O **Alô, Recife!** é uma solução *figital* (física + digital + social) que aproxima turistas e moradores da cultura da cidade. No totem, o visitante responde a um questionário rápido usando botões e recebe a recomendação de um passeio, com descrição do destino e um **QR Code** que abre a rota no Google Maps direto no celular.
 
 ## ⚙️ Funcionalidades
 
